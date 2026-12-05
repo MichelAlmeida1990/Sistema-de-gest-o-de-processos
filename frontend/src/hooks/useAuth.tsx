@@ -2,6 +2,7 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { message } from 'antd'
 import { websocketService } from '../services/websocketService'
 import { apiService } from '../services/api'
+import config, { getApiUrl } from '../config/env'
 import { isMobile } from '../utils/mobile'
 
 // ===========================================
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           
           // Tentar validar o token fazendo uma requisição ao endpoint /auth/me
           try {
-            const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+            const API_BASE_URL = getApiUrl()
             const response = await fetch(`${API_BASE_URL}/auth/me`, {
               method: 'GET',
               headers: {
@@ -210,8 +211,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [])
 
   // Conectar WebSocket quando usuário mudar (opcional)
+  // Em produção serverless o WebSocket não existe: quando
+  // VITE_ENABLE_WEBSOCKET=false, as notificações chegam por polling
+  // de GET /notifications (ver hooks/useNotificationsPolling.ts).
   useEffect(() => {
     if (user && !isLoading && !isMobile()) {
+      if (!config.FEATURES.ENABLE_WEBSOCKET) {
+        return
+      }
       console.log('Tentando conectar WebSocket para usuário:', user.id)
       websocketService.connect(user.id).catch(error => {
         console.warn('WebSocket indisponível (funcionalidade opcional):', error)
@@ -228,7 +235,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(true)
       
       // Usar configuração dinâmica da API
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://192.168.0.16:8000/api/v1'
+      const API_BASE_URL = getApiUrl()
       
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',

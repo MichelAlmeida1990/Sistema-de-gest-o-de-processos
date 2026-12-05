@@ -1,4 +1,5 @@
 // import { debugLogger } from '../utils/debug'
+import config from '../config/env'
 
 export interface WebSocketMessage {
   type: string
@@ -51,7 +52,7 @@ class WebSocketService {
       this.userId = userId
 
       try {
-        const wsUrl = `ws://localhost:8000/api/v1/ws/${userId}`
+        const wsUrl = `${config.WS_URL}/ws/${userId}`
         console.log('Conectando WebSocket:', wsUrl)
         this.ws = new WebSocket(wsUrl)
 

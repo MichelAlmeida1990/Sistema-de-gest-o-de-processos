@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons'
 import { useAuth } from '../hooks/useAuth'
 import { processService, Process, ProcessCreate, ProcessUpdate } from '../services/processService'
+import { getApiUrl } from '../config/env'
 import dayjs from 'dayjs'
 
 const { Title } = Typography
@@ -352,7 +353,7 @@ export const ProcessesPage: React.FC = () => {
                     
                     // Testar se o token funciona fazendo uma requisição
                     try {
-                      const response = await fetch('http://localhost:8000/api/v1/processes/', {
+                      const response = await fetch(`${getApiUrl()}/processes/`, {
                         headers: {
                           'Authorization': `Bearer ${token}`,
                           'Content-Type': 'application/json'

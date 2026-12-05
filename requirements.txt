@@ -1,0 +1,5 @@
+# Dependências do deploy (Vercel Python Functions).
+# A Vercel instala a partir de requirements.txt na raiz do projeto;
+# a lista enxuta vive em backend/requirements-deploy.txt e é a única
+# fonte de verdade. Não editar esta lista aqui — editar lá.
+-r backend/requirements-deploy.txt

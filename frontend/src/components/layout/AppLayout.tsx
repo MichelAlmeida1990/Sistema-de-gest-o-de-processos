@@ -30,6 +30,7 @@ import { NotificationCenter } from '../NotificationCenter'
 import { NotificationTestButton } from '../NotificationTestButton'
 import { JustaCausaLogo } from '../JustaCausaLogo'
 import { useAuth } from '../../hooks/useAuth'
+import { useNotificationsPolling } from '../../hooks/useNotificationsPolling'
 import { useNotificationStore } from '../../store/notificationStore'
 import { useMobile } from '../../hooks/useMobile'
 import { MobileLayout } from './MobileLayout'
@@ -50,6 +51,10 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
   const { user, logout } = useAuth()
   const { unreadCount } = useNotificationStore()
   const { mobile: isMobileDevice, loading: mobileLoading } = useMobile()
+
+  // Em produção serverless (WebSocket desligado), as notificações
+  // chegam por polling de GET /notifications a cada 60 s.
+  useNotificationsPolling()
 
   // Ajustar layout para mobile
   useEffect(() => {

@@ -43,6 +43,7 @@ import {
 } from '@ant-design/icons';
 import { useAuth } from '../hooks/useAuth';
 import { funnelService } from '../services/funnelService';
+import { getApiUrl } from '../config/env';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 
 const { Title, Text } = Typography;
@@ -2169,7 +2170,7 @@ export const FunnelPage: React.FC = () => {
   const createFunnel = async (values: any) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:8000/api/v1/funnel/funnels', {
+      const response = await fetch(`${getApiUrl()}/funnel/funnels`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -2196,7 +2197,7 @@ export const FunnelPage: React.FC = () => {
   const moveProcessToStage = async (processId: number, stageId: number) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:8000/api/v1/funnel/processes/${processId}/move-stage`, {
+      const response = await fetch(`${getApiUrl()}/funnel/processes/${processId}/move-stage`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

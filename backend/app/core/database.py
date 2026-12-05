@@ -4,8 +4,9 @@
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 import logging
+import os
 
 from app.core.config import settings, get_database_url
 from app.core.base import Base
@@ -29,14 +30,25 @@ if settings.ENVIRONMENT == "development":
         "echo_pool": settings.DEBUG,
     })
 
+_database_url = get_database_url()
+
+# Serverless (Vercel) + pooler do Neon (PgBouncer): cada invocação
+# é um processo novo e curto; manter pool de conexões entre
+# invocações não funciona e o PgBouncer em modo transaction não
+# aceita prepared statements/session. NullPool = uma conexão por
+# uso, devolvida ao fechar a sessão.
+if os.getenv("VERCEL") == "1" or "-pooler" in _database_url:
+    engine_kwargs["poolclass"] = NullPool
+    engine_kwargs.pop("pool_recycle", None)
+
 # Se for SQLite, usar pool estático
-if "sqlite" in get_database_url():
+if "sqlite" in _database_url:
     engine_kwargs["poolclass"] = StaticPool
     engine_kwargs["connect_args"] = {"check_same_thread": False}
 
 # Criar engine
 engine = create_engine(
-    get_database_url(),
+    _database_url,
     **engine_kwargs
 )
 
@@ -117,8 +129,10 @@ def reset_database():
 def check_database_health() -> bool:
     """Verificar saúde da conexão com o banco."""
     try:
+        from sqlalchemy import text
+
         with engine.connect() as conn:
-            conn.execute("SELECT 1")
+            conn.execute(text("SELECT 1"))
         return True
     except Exception as e:
         logger.error(f"Health check do banco falhou: {e}")
