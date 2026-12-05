@@ -44,12 +44,18 @@ class Settings(BaseModel):
         """URL de conexão com o banco."""
         if self.DATABASE_URL:
             return self.DATABASE_URL
-        # Para desenvolvimento, tentar usar SQLite se PostgreSQL não estiver disponível
+        # Em produção NÃO há fallback: subir sem banco é pior do que
+        # falhar no boot com erro claro (o fallback silencioso para
+        # SQLite já causou perda de dados — a auditoria P0-15).
+        if self.ENVIRONMENT == "production":
+            raise RuntimeError(
+                "DATABASE_URL não definida em produção. Configure a "
+                "variável de ambiente com a URL do Neon (pooler) antes "
+                "do deploy. Ver docs/DEPLOY_GRATUITO.md."
+            )
+        # Desenvolvimento local: SQLite se PostgreSQL não estiver disponível
         if self.ENVIRONMENT == "development":
             # Tentar SQLite primeiro para desenvolvimento local
-            return "sqlite:///./app_data.db"
-        # Para produção sem DATABASE_URL, usar SQLite
-        if self.ENVIRONMENT == "production" and not self.DATABASE_URL:
             return "sqlite:///./app_data.db"
         return (
             f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
@@ -94,9 +100,10 @@ class Settings(BaseModel):
     DATAJUD_BASE_URL: str = (
         "https://api-publica.datajud.cnj.jus.br"
     )
-    DATAJUD_API_KEY: Optional[str] = (
-        "cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw=="
-    )
+    # Sem default: a chave do CNJ é segredo e só existe em variável de
+    # ambiente. O valor antigo estava hardcoded no repo (auditoria) e
+    # precisa ser revogado no portal do CNJ (ver PR #1).
+    DATAJUD_API_KEY: Optional[str] = None
     DATAJUD_TIMEOUT: int = 30
     DATAJUD_RATE_LIMIT_PER_MINUTE: int = 60
     DATAJUD_ENABLED: bool = True
@@ -111,6 +118,23 @@ class Settings(BaseModel):
         "image/jpeg",
         "image/png"
     ]
+
+    # ===========================================
+    # SUPABASE STORAGE (uploads em produção serverless)
+    # ===========================================
+    # Sem estes valores o app usa disco local (desenvolvimento).
+    # Em produção, configurar na Vercel; ver docs/DEPLOY_GRATUITO.md.
+    SUPABASE_URL: Optional[str] = None
+    SUPABASE_SERVICE_ROLE_KEY: Optional[str] = None
+    SUPABASE_STORAGE_BUCKET: str = "uploads"
+
+    # ===========================================
+    # CRON (Vercel Cron — job diário de prazos)
+    # ===========================================
+    # Segredo enviado pela Vercel no header Authorization das
+    # chamadas do cron. Sem ele, POST /api/v1/deadlines/check
+    # responde 503. Gerar com: openssl rand -hex 32
+    CRON_SECRET: Optional[str] = None
 
     # ===========================================
     # EMAIL
@@ -256,6 +280,18 @@ class Settings(BaseModel):
                 "application/pdf,image/jpeg,image/png"
             ).split(","),
 
+            # Supabase Storage (uploads em produção serverless)
+            SUPABASE_URL=os.getenv("SUPABASE_URL"),
+            SUPABASE_SERVICE_ROLE_KEY=os.getenv(
+                "SUPABASE_SERVICE_ROLE_KEY"
+            ),
+            SUPABASE_STORAGE_BUCKET=os.getenv(
+                "SUPABASE_STORAGE_BUCKET", "uploads"
+            ),
+
+            # Cron (Vercel Cron — job diário de prazos)
+            CRON_SECRET=os.getenv("CRON_SECRET"),
+
             # Email
             SMTP_HOST=os.getenv("SMTP_HOST"),
             SMTP_PORT=int(os.getenv("SMTP_PORT", "587")),
@@ -301,10 +337,10 @@ class Settings(BaseModel):
                 "DATAJUD_BASE_URL",
                 "https://api-publica.datajud.cnj.jus.br"
             ),
-            DATAJUD_API_KEY=os.getenv(
-                "DATAJUD_API_KEY",
-                "cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw=="
-            ),
+            # DataJud (CNJ) — chave só via variável de ambiente, sem
+            # default no código (o valor antigo estava hardcoded no
+            # repo e precisa ser revogado no portal do CNJ).
+            DATAJUD_API_KEY=os.getenv("DATAJUD_API_KEY"),
             DATAJUD_TIMEOUT=int(os.getenv("DATAJUD_TIMEOUT", "30")),
             DATAJUD_RATE_LIMIT_PER_MINUTE=int(
                 os.getenv("DATAJUD_RATE_LIMIT_PER_MINUTE", "60")

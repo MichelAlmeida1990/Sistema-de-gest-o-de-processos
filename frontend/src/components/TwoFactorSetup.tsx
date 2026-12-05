@@ -17,6 +17,7 @@ import {
   KeyOutlined,
   CheckCircleOutlined 
 } from '@ant-design/icons'
+import { getApiUrl } from '../config/env'
 
 const { Title, Text, Paragraph } = Typography
 
@@ -46,7 +47,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     setLoading(true)
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('http://localhost:8000/api/v1/auth/2fa/setup', {
+      const response = await fetch(`${getApiUrl()}/auth/2fa/setup`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -79,7 +80,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     setLoading(true)
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('http://localhost:8000/api/v1/auth/2fa/verify', {
+      const response = await fetch(`${getApiUrl()}/auth/2fa/verify`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

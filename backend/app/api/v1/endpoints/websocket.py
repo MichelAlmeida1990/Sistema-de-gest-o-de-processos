@@ -1,14 +1,31 @@
 # ===========================================
 # WEBSOCKET ENDPOINTS
 # ===========================================
+# NOTA (migração serverless): funções da Vercel não mantêm conexão
+# persistente — cada invocação morre após a resposta. O WebSocket
+# continua funcionando em desenvolvimento local, mas em produção
+# (ENVIRONMENT=production) o endpoint fecha a conexão com 1008 e
+# os endpoints de teste respondem 410. O front não tenta conectar
+# quando VITE_ENABLE_WEBSOCKET=false e usa polling de
+# GET /api/v1/notifications (ver hooks/useNotificationsPolling.ts).
+# Nada produzia notificações por este socket mesmo antes — o
+# ConnectionManager só existia em memória, sem produtores.
+# ===========================================
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect, Depends
 from typing import List, Dict
 import json
 import asyncio
 from datetime import datetime
 
+from app.core.config import settings
+
 router = APIRouter()
+
+
+def _websocket_disabled_in_production() -> bool:
+    """True quando o WebSocket não pode funcionar (serverless)."""
+    return settings.ENVIRONMENT == "production"
 
 # ===========================================
 # GERENCIADOR DE CONEXÕES WEBSOCKET
@@ -70,7 +87,16 @@ manager = ConnectionManager()
 
 @router.websocket("/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: int):
-    """Endpoint principal do WebSocket"""
+    """Endpoint principal do WebSocket (só desenvolvimento local)."""
+    if _websocket_disabled_in_production():
+        # Sem conexão persistente em serverless: fechar de imediato
+        # para o front não ficar tentando reconectar à toa.
+        await websocket.close(
+            code=1008,
+            reason="websocket-disabled-on-serverless",
+        )
+        return
+
     await manager.connect(websocket, user_id)
     
     try:
@@ -144,7 +170,12 @@ async def broadcast_system_message(message: str, message_type: str = "info"):
 
 @router.post("/test/notification/{user_id}")
 async def test_notification(user_id: int, message: str):
-    """Endpoint para testar notificações"""
+    """Endpoint para testar notificações (desenvolvimento local)."""
+    if _websocket_disabled_in_production():
+        raise HTTPException(
+            status_code=410,
+            detail="WebSocket desativado em produção (serverless).",
+        )
     await send_notification_to_user(user_id, {
         "title": "Notificação de Teste",
         "message": message,
@@ -154,13 +185,23 @@ async def test_notification(user_id: int, message: str):
 
 @router.post("/test/broadcast")
 async def test_broadcast(message: str):
-    """Endpoint para testar broadcast"""
+    """Endpoint para testar broadcast (desenvolvimento local)."""
+    if _websocket_disabled_in_production():
+        raise HTTPException(
+            status_code=410,
+            detail="WebSocket desativado em produção (serverless).",
+        )
     await broadcast_system_message(message, "info")
     return {"status": "broadcasted"}
 
 @router.get("/connections")
 async def get_connections():
-    """Obter informações sobre conexões ativas"""
+    """Obter informações sobre conexões ativas."""
+    if _websocket_disabled_in_production():
+        raise HTTPException(
+            status_code=410,
+            detail="WebSocket desativado em produção (serverless).",
+        )
     return {
         "total_users": len(manager.active_connections),
         "total_connections": sum(len(conns) for conns in manager.active_connections.values()),

@@ -2,17 +2,64 @@
 # ENDPOINTS DE CÁLCULO DE PRAZOS PROCESSUAIS
 # ===========================================
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Header, status
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
 
+from app.core.config import settings
 from app.core.dependencies import get_db, get_current_user
 from app.models.user import User
 from app.services.deadline_calculator import deadline_calculator
 from sqlalchemy.orm import Session
 
 router = APIRouter()
+
+
+# ===========================================
+# JOB DIÁRIO DE PRAZOS (Vercel Cron)
+# ===========================================
+
+@router.post("/check", status_code=status.HTTP_200_OK)
+async def check_deadlines(
+    authorization: Optional[str] = Header(default=None),
+    x_cron_secret: Optional[str] = Header(default=None),
+):
+    """
+    Job diário de prazos, chamado 1×/dia pelo Vercel Cron
+    (vercel.json — 08:00 UTC). Sem token de usuário: a autenticação
+    é o segredo do cron (CRON_SECRET), enviado pela Vercel no
+    header Authorization: Bearer <CRON_SECRET>; o header
+    X-Cron-Secret aceita o mesmo valor para disparo manual
+    (ex.: GitHub Actions no fallback Render).
+
+    STUB: o ciclo de prazos (modelo Deadline + produtores de
+    notificação/timeline, P0-05 da auditoria) ainda não existe —
+    não há o que verificar. Responde 501 até o P0-05 existir, para
+    o cron não parecer saudável sem fazer nada.
+    """
+    if not settings.CRON_SECRET:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="CRON_SECRET não configurado.",
+        )
+    provided = None
+    if authorization and authorization.startswith("Bearer "):
+        provided = authorization[len("Bearer "):]
+    elif x_cron_secret:
+        provided = x_cron_secret
+    if provided != settings.CRON_SECRET:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Segredo do cron inválido.",
+        )
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail=(
+            "Job de prazos não implementado: o modelo Deadline e o "
+            "ciclo de notificações (P0-05) ainda não existem."
+        ),
+    )
 
 
 # ===========================================

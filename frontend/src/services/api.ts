@@ -45,9 +45,10 @@ class ApiService {
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         ...(isMobile() && {
-          'X-Requested-With': 'XMLHttpRequest',
-          'X-Forwarded-For': '192.168.0.16',
-          'X-Real-IP': '192.168.0.16'
+          'X-Requested-With': 'XMLHttpRequest'
+          // Não enviar X-Forwarded-For / X-Real-IP: o valor antigo era
+          // o IP da LAN de desenvolvimento (192.168.0.16) fixo, o que
+          // falsificava o IP do cliente em produção.
         })
       },
     })

@@ -5,6 +5,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
 from fastapi.responses import FileResponse as FastAPIFileResponse
+from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 import aiofiles
 import os
@@ -16,12 +17,18 @@ from app.models.user import User
 from app.models.file import FileType
 from app.schemas.file import FileCreate, FileResponse, FileList
 from app.services.file import FileService
+from app.services import storage as storage_service
 
 router = APIRouter()
 
 # Configuração de upload
 UPLOAD_DIR = "uploads"
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
+
+
+def _is_local_path(file_path: str) -> bool:
+    """True se file_path é um caminho de disco local existente."""
+    return os.path.exists(file_path)
 
 @router.post("/upload", response_model=FileResponse, status_code=status.HTTP_201_CREATED)
 async def upload_file(
@@ -42,19 +49,26 @@ async def upload_file(
                 detail="Arquivo muito grande. Máximo 50MB."
             )
         
-        # Criar diretório se não existir
-        os.makedirs(UPLOAD_DIR, exist_ok=True)
-        
+        # Ler conteúdo uma vez (para hash e para o destino)
+        content = await file.read()
+
         # Gerar nome único para o arquivo
         timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         filename = f"{timestamp}_{file.filename}"
-        file_path = os.path.join(UPLOAD_DIR, filename)
-        
-        # Salvar arquivo
-        async with aiofiles.open(file_path, 'wb') as f:
-            content = await file.read()
-            await f.write(content)
-        
+
+        # Destino: Supabase Storage em produção, disco local em dev.
+        # file_path guarda a chave do objeto no bucket ou o caminho
+        # local — o download resolve os dois (ver download_file).
+        if storage_service.storage_enabled():
+            file_path = storage_service.upload_bytes(
+                filename, content, file.content_type
+            )
+        else:
+            os.makedirs(UPLOAD_DIR, exist_ok=True)
+            file_path = os.path.join(UPLOAD_DIR, filename)
+            async with aiofiles.open(file_path, 'wb') as f:
+                await f.write(content)
+
         # Calcular hashes
         hash_md5 = hashlib.md5(content).hexdigest()
         hash_sha256 = hashlib.sha256(content).hexdigest()
@@ -158,13 +172,25 @@ async def download_file(
                 detail="Arquivo não encontrado"
             )
         
-        if not os.path.exists(file_record.file_path):
+        # Arquivo no Supabase Storage: redirecionar para URL assinada
+        # (1h) em vez de baixar 50 MB pela função serverless.
+        if not _is_local_path(file_record.file_path):
+            if storage_service.storage_enabled():
+                signed_url = storage_service.create_signed_url(
+                    file_record.file_path, expires_in=3600
+                )
+                if not signed_url:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Arquivo físico não encontrado"
+                    )
+                return RedirectResponse(url=signed_url, status_code=307)
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Arquivo físico não encontrado"
             )
-        
-        # Retornar arquivo para download
+
+        # Arquivo em disco local (desenvolvimento)
         return FastAPIFileResponse(
             path=file_record.file_path,
             filename=file_record.original_filename,
@@ -194,9 +220,16 @@ async def delete_file(
                 detail="Arquivo não encontrado"
             )
         
-        # Deletar arquivo físico
-        if os.path.exists(file_record.file_path):
+        # Deletar arquivo físico (bucket ou disco local)
+        if _is_local_path(file_record.file_path):
             os.remove(file_record.file_path)
+        elif storage_service.storage_enabled():
+            try:
+                storage_service.delete_object(file_record.file_path)
+            except Exception:
+                # O registro no banco é a fonte da verdade; um objeto
+                # órfão no bucket não pode bloquear a exclusão.
+                pass
         
         # Deletar registro no banco
         success = FileService.delete_file(db, file_id)

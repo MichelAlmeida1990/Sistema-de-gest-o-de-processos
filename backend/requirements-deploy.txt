@@ -1,0 +1,75 @@
+# ============================================================
+# DEPENDÊNCIAS DE DEPLOY — Vercel Python Functions (Hobby)
+# ============================================================
+# Só o que `backend/app` realmente importa. Verificado por leitura
+# do código em 2026-12-05 (nenhum import fora desta lista).
+#
+# REMOVIDOS em relação a backend/requirements.txt (não usados pelo app):
+#   torch, transformers, sentence-transformers, accelerate, spacy, nltk,
+#   langdetect, python-docx, PyPDF2, pdfplumber, language-tool-python,
+#   pyspellchecker  -> nenhuma importação em backend/app (a IA usa httpx
+#   para a Inference API do Hugging Face; o pacote estourava o limite
+#   de 500 MB da Vercel)
+#   celery, kombu, schedule       -> zero tasks / zero uso no código
+#   redis, hiredis                -> nenhum endpoint usa cache; o boot
+#   (main.py) e o /health já toleram a ausência do Redis
+#   sentry-sdk, structlog         -> sem uso em backend/app
+#   fastapi-mail, aiohttp         -> sem uso em backend/app
+#   pytest, pytest-asyncio, pytest-cov, black, isort, flake8, mypy,
+#   click                         -> dev/teste, fora do deploy
+#   uvicorn                       -> só usado no `__main__` local;
+#   a Vercel serve a função (Mangum), não precisa de servidor ASGI
+#
+# backend/requirements.txt (completo) continua sendo o arquivo de
+# desenvolvimento local. Este arquivo é a única fonte de verdade do
+# deploy; requirements.txt na raiz só aponta para cá.
+# ============================================================
+
+# Framework Web
+fastapi==0.115.6
+
+# Banco de dados + migrações
+sqlalchemy==2.0.36
+alembic==1.13.3
+psycopg2-binary==2.9.10
+
+# Autenticação e segurança
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.12
+cryptography>=43.0.0
+
+# 2FA
+pyotp==2.9.0
+qrcode[pil]==7.4.2
+
+# Validação e serialização
+pydantic==2.10.3
+email-validator==2.2.0
+
+# HTTP client (DataJud, Hugging Face Inference API)
+httpx==0.28.1
+
+# Upload de arquivos
+aiofiles==24.1.0
+
+# Utilitários
+python-dateutil==2.9.0
+pytz==2024.2
+
+# Rate limiting
+slowapi==0.1.9
+
+# PDF / templates
+reportlab==4.2.5
+jinja2==3.1.4
+
+# IA — Hugging Face Inference API (import guardado em ai_service.py,
+# com fallback para httpx; mantido porque é usado de verdade)
+huggingface_hub>=0.20.0
+
+# Adaptador ASGI -> AWS Lambda / Vercel Functions
+mangum==0.17.0
+
+# Supabase Storage (uploads) — cliente oficial
+supabase>=2.0.0,<3.0.0

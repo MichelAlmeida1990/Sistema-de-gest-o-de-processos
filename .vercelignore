@@ -1,0 +1,26 @@
+# Arquivos fora do deploy da API na Vercel.
+# O projeto da API é só backend + api/; o resto não entra no pacote
+# (o limite de pacote Python na Vercel é 500 MB descompactado).
+#
+# ATENÇÃO: .history/ é ~87% do repositório (histórico do VS Code,
+# com cópias de arquivos com segredos). Nunca deve ir para deploy —
+# idealmente, nem deveria estar no git (ver docs/DEPLOY_GRATUITO.md).
+
+.history
+frontend
+docs
+backend/tests
+backend/test_*.py
+backend/check_*.py
+backend/seed_*.py
+backend/simple_funnel_seed.py
+backend/run_tests.py
+backend/verify_token.py
+backend/*.db
+uploads
+**/__pycache__
+**/*.pyc
+.git
+.github
+*.md
+!README.md

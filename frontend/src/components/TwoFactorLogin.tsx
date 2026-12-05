@@ -9,6 +9,7 @@ import {
   message 
 } from 'antd'
 import { SafetyOutlined } from '@ant-design/icons'
+import { getApiUrl } from '../config/env'
 
 const { Title, Text } = Typography
 
@@ -38,7 +39,7 @@ export const TwoFactorLogin: React.FC<TwoFactorLoginProps> = ({
 
     setLoading(true)
     try {
-      const response = await fetch('http://localhost:8000/api/v1/auth/login', {
+      const response = await fetch(`${getApiUrl()}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

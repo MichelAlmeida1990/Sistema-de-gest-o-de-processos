@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useNavigate } from 'react-router-dom'
 import { TwoFactorLogin } from '../components/TwoFactorLogin'
 import { isMobile } from '../utils/mobile'
+import { getApiUrl } from '../config/env'
 
 const { Title, Text } = Typography
 
@@ -41,7 +42,7 @@ export function LoginPage() {
       }
       
       // Usar configuração dinâmica da API
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://192.168.0.16:8000/api/v1'
+      const API_BASE_URL = getApiUrl()
       
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
@@ -78,7 +79,7 @@ export function LoginPage() {
     
     try {
       // Tentar login inicial
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+      const API_BASE_URL = getApiUrl()
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: {

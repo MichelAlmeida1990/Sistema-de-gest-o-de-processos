@@ -20,7 +20,6 @@ import time
 import logging
 
 from app.core.config import settings
-from app.core.database import engine, Base
 from app.api.v1.router import api_router
 from app.core.exceptions import CustomException
 
@@ -140,69 +139,22 @@ async def log_requests(request: Request, call_next):
 async def startup_event():
     """Eventos executados na inicialização da aplicação."""
     logger.info("🚀 Iniciando aplicação...")
-    
-    # Criar tabelas do banco de dados
-    try:
-        Base.metadata.create_all(bind=engine)
-        logger.info("✅ Banco de dados inicializado")
-        
-        # Criar usuário admin automaticamente
-        from app.core.database import SessionLocal
-        from app.models.user import User
-        from app.services.auth import AuthService
-        
-        db = SessionLocal()
-        from app.models.user import UserRole
-        try:
-            # Criar/garantir ADMIN (independente do DEMO)
-            try:
-                admin_user = db.query(User).filter(User.email == "admin@sistema.com").first()
-                if not admin_user:
-                    admin_user = User(
-                        email="admin@sistema.com",
-                        username="admin",
-                        full_name="Administrador",
-                        hashed_password=AuthService.get_password_hash("123456"),
-                        is_active=True,
-                        is_verified=True,
-                        role=UserRole.ADMIN
-                    )
-                    db.add(admin_user)
-                    db.commit()
-                    logger.info("✅ Usuário admin criado automaticamente")
-                else:
-                    logger.info("✅ Usuário admin já existe")
-            except Exception as e:
-                logger.error(f"❌ Erro ao criar/garantir usuário admin: {e}")
-                db.rollback()
 
-            # Criar/garantir DEMO (não-admin), mesmo que admin falhe
-            try:
-                demo_user = db.query(User).filter(User.email == "demo@demo.com").first()
-                if not demo_user:
-                    demo_user = User(
-                        email="demo@demo.com",
-                        username="demo",
-                        full_name="Usuário Demo",
-                        hashed_password=AuthService.get_password_hash("demo123"),
-                        is_active=True,
-                        is_verified=True,
-                        role=UserRole.ASSISTANT
-                    )
-                    db.add(demo_user)
-                    db.commit()
-                    logger.info("✅ Usuário DEMO criado (demo@demo.com / demo123)")
-                else:
-                    logger.info("✅ Usuário DEMO já existe")
-            except Exception as e:
-                logger.error(f"❌ Erro ao criar/garantir usuário DEMO: {e}")
-                db.rollback()
-        finally:
-            db.close()
-            
+    # O banco NÃO é criado aqui: o schema é gerenciado por migração
+    # Alembic (backend/alembic — baseline 0001). O create_all antigo
+    # rodava a cada cold start em serverless e competia com o seed;
+    # em produção sem DATABASE_URL o boot já falha antes (config.py).
+    # O seed de admin/demo foi removido (PR #1): o primeiro admin é
+    # criado fora da banda via backend/create_admin.py.
+    try:
+        from app.core.database import check_database_health
+        if check_database_health():
+            logger.info("✅ Banco de dados acessível")
+        else:
+            logger.warning("⚠️ Banco de dados indisponível no boot")
     except Exception as e:
-        logger.error(f"❌ Erro ao inicializar banco: {e}")
-    
+        logger.error(f"❌ Erro ao verificar banco: {e}")
+
     # Inicializar Redis
     try:
         from app.core.redis import get_redis
@@ -211,7 +163,7 @@ async def startup_event():
         logger.info("✅ Redis conectado")
     except Exception as e:
         logger.error(f"❌ Erro ao conectar Redis: {e}")
-    
+
     logger.info("🎉 Aplicação iniciada com sucesso!")
 
 @app.on_event("shutdown")
