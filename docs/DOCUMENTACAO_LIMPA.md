@@ -1,23 +1,22 @@
 # 📚 Documentação do Projeto
 
-## ✅ Documentação Mantida (11 arquivos)
+## ✅ Documentação Mantida (10 arquivos)
 
 1. **README.md** - Documentação principal do projeto
 2. **COMO_TESTAR_SISTEMA.md** - Guia completo de testes do sistema
 3. **CHAT_VERIFICADO.md** - Documentação do chat com IA
-4. **CREDENCIAIS_ATUAIS.md** - Credenciais de acesso ao sistema
-5. **GUIA_HUGGINGFACE.md** - Guia de uso do Hugging Face
-6. **GUIA-FUNCIONALIDADES.md** - Guia de funcionalidades do sistema
-7. **ROADMAP-MELHORIAS.md** - Roadmap de melhorias futuras
-8. **DADOS-EXEMPLO.md** - Dados de exemplo para testes
-9. **DEPLOY_PYTHONANYWHERE.md** - Guia de deploy no PythonAnywhere
-10. **DEPLOY_RENDER.md** - Guia de deploy no Render
-11. **netlify-deploy.md** - Guia de deploy no Netlify
+4. **GUIA_HUGGINGFACE.md** - Guia de uso do Hugging Face
+5. **GUIA-FUNCIONALIDADES.md** - Guia de funcionalidades do sistema
+6. **ROADMAP-MELHORIAS.md** - Roadmap de melhorias futuras
+7. **DADOS-EXEMPLO.md** - Dados de exemplo para testes
+8. **DEPLOY_PYTHONANYWHERE.md** - Guia de deploy no PythonAnywhere
+9. **DEPLOY_RENDER.md** - Guia de deploy no Render
+10. **netlify-deploy.md** - Guia de deploy no Netlify
 
 ## 📊 Estatísticas da Limpeza
 
 - **Antes:** ~70 arquivos de documentação
-- **Depois:** 11 arquivos essenciais
+- **Depois:** 10 arquivos essenciais
 - **Removidos:** ~59 arquivos temporários/obsoletos
 - **Redução:** ~84% de arquivos removidos
 

@@ -60,17 +60,20 @@ docker-compose up -d
 - Backend API: http://localhost:8000
 - Docs API: http://localhost:8000/docs
 
-## 🔑 Credenciais de Acesso
+## 🔐 Primeiro acesso (segurança)
 
-**Usuário Administrador:**
-- Email: `admin@sistema.com`
-- Senha: `123456`
-- Perfil: Administrador completo
+Não existem mais contas padrão nem senhas publicadas. Para o primeiro acesso:
 
-**Outros usuários de teste:**
-- `joao.advogado@escritorio.com` / `123456` (Advogado)
-- `maria.calculista@escritorio.com` / `123456` (Assistente)
-- `carlos.cliente@email.com` / `123456` (Cliente)
+1. **Defina a `SECRET_KEY`** em todos os ambientes (sem ela a aplicação nem inicializa):
+   ```bash
+   openssl rand -hex 32
+   ```
+2. **Crie o primeiro administrador** fora da aplicação (o sistema não cria nenhum usuário sozinho):
+   ```bash
+   ADMIN_EMAIL=voce@escritorio.com ADMIN_PASSWORD='senha-forte-gerada' python backend/create_admin.py
+   ```
+
+As credenciais de teste antigas (`admin@sistema.com` / `123456`, `demo@demo.com` / `demo123`) foram removidas: se já rodaram em algum ambiente, troque-as e revogue os tokens emitidos com o segredo antigo.
 
 ## 📊 Status do Projeto
 
@@ -120,7 +123,6 @@ cp .env.example .env
 │   └── package.json        # Dependências Node
 ├── docs/                   # Documentação
 │   ├── COMO_TESTAR_SISTEMA.md
-│   ├── CREDENCIAIS_ATUAIS.md
 │   ├── GUIA-FUNCIONALIDADES.md
 │   └── ... (ver docs/INDEX.md)
 ├── scripts/                # Scripts de automação
@@ -134,7 +136,6 @@ cp .env.example .env
 Toda a documentação está na pasta `docs/`:
 
 - **[Como Testar o Sistema](docs/COMO_TESTAR_SISTEMA.md)** - Guia completo de testes
-- **[Credenciais](docs/CREDENCIAIS_ATUAIS.md)** - Credenciais de acesso
 - **[Guia de Funcionalidades](docs/GUIA-FUNCIONALIDADES.md)** - Funcionalidades do sistema
 - **[Guia Hugging Face](docs/GUIA_HUGGINGFACE.md)** - Configuração de IA
 - **[Roadmap](docs/ROADMAP-MELHORIAS.md)** - Melhorias planejadas

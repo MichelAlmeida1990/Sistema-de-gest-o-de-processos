@@ -8,14 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_db, get_current_user, require_admin
 from app.models.user import User, UserRole
-from app.schemas.user import UserCreate, UserUpdate, UserResponse, UserList
+from app.schemas.user import UserCreateAdmin, UserUpdate, UserUpdateSelf, UserResponse, UserList
 from app.services.user import UserService
 
 router = APIRouter()
 
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(
-    user_data: UserCreate,
+    user_data: UserCreateAdmin,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
@@ -85,11 +85,15 @@ async def get_my_profile(
 
 @router.put("/me", response_model=UserResponse)
 async def update_my_profile(
-    user_data: UserUpdate,
+    user_data: UserUpdateSelf,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Atualizar perfil do usuário atual."""
+    """Atualizar perfil do usuário atual.
+
+    `UserUpdateSelf` não contém `role`/`status`: o usuário não pode
+    se promover nem alterar o próprio status.
+    """
     try:
         # Não permitir alterar email e username
         if user_data.email and user_data.email != current_user.email:

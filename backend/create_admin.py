@@ -1,57 +1,73 @@
 #!/usr/bin/env python3
 """
-Script para criar usuário admin com senha simples.
+Criar (ou atualizar) o primeiro usuário administrador.
+
+Uso (fora da aplicação — não há seed automático de usuários):
+    ADMIN_EMAIL=voce@escritorio.com ADMIN_PASSWORD='senha-forte' python backend/create_admin.py
+
+As credenciais vêm SOMENTE das variáveis de ambiente ADMIN_EMAIL e
+ADMIN_PASSWORD — não há defaults nem senhas fixas no código. A senha
+precisa ter ao menos 8 caracteres. Requer SECRET_KEY definida no
+ambiente (a aplicação falha na inicialização sem ela).
 """
 
-from app.core.database import get_db
-from app.models.user import User, UserRole
-from passlib.context import CryptContext
-from sqlalchemy.orm import Session
+import os
+import sys
 
-# Configurar contexto de hash de senha
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Permitir rodar a partir da raiz do repo ou de backend/
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 
 def create_admin_user():
-    """Criar usuário admin com senha simples."""
+    """Criar ou atualizar o usuário administrador a partir de env vars."""
+    admin_email = os.environ.get("ADMIN_EMAIL")
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+
+    if not admin_email or not admin_password:
+        print("❌ Defina ADMIN_EMAIL e ADMIN_PASSWORD no ambiente.")
+        print("   Exemplo:")
+        print("   ADMIN_EMAIL=voce@escritorio.com ADMIN_PASSWORD='senha-forte' "
+              "python backend/create_admin.py")
+        sys.exit(1)
+
+    if len(admin_password) < 8:
+        print("❌ ADMIN_PASSWORD precisa ter ao menos 8 caracteres.")
+        sys.exit(1)
+
+    from app.core.database import get_db
+    from app.models.user import User, UserRole
+    from app.services.auth import AuthService
+
     db = next(get_db())
-    
-    # Verificar se já existe
-    existing_user = db.query(User).filter(User.email == 'admin@teste.com').first()
+
+    existing_user = db.query(User).filter(User.email == admin_email).first()
     if existing_user:
-        print("Usuário admin já existe. Atualizando senha...")
-        # Atualizar senha
-        existing_user.hashed_password = pwd_context.hash("admin123")
+        print("Usuário já existe. Atualizando senha e perfil...")
+        existing_user.hashed_password = AuthService.get_password_hash(admin_password)
         existing_user.is_active = True
         existing_user.is_verified = True
         existing_user.role = UserRole.ADMIN
         db.commit()
-        print("✅ Senha do usuário admin atualizada!")
+        print(f"✅ Senha do administrador {admin_email} atualizada!")
     else:
-        print("Criando novo usuário admin...")
-        # Criar novo usuário
+        print("Criando novo usuário administrador...")
         admin_user = User(
-            email='admin@teste.com',
-            username='admin',
-            full_name='Administrador',
-            hashed_password=pwd_context.hash("admin123"),
+            email=admin_email,
+            username=admin_email.split("@")[0],
+            full_name="Administrador",
+            hashed_password=AuthService.get_password_hash(admin_password),
             is_active=True,
             is_verified=True,
             role=UserRole.ADMIN,
-            status='ACTIVE'
+            status="ACTIVE",
         )
         db.add(admin_user)
         db.commit()
-        print("✅ Usuário admin criado com sucesso!")
-    
-    # Verificar se o login funciona
-    user = db.query(User).filter(User.email == 'admin@teste.com').first()
-    if user and pwd_context.verify("admin123", user.hashed_password):
-        print("✅ Verificação de senha bem-sucedida!")
-        print(f"Email: {user.email}")
-        print(f"Username: {user.username}")
-        print(f"Role: {user.role}")
-    else:
-        print("❌ Erro na verificação de senha!")
+        print(f"✅ Usuário administrador {admin_email} criado com sucesso!")
+
+    db.close()
+
 
 if __name__ == "__main__":
     create_admin_user()

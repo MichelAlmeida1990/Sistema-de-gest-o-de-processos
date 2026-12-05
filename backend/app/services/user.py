@@ -15,17 +15,23 @@ class UserService:
     
     @staticmethod
     def create_user(db: Session, user_data: UserCreate) -> User:
-        """Criar novo usuário."""
+        """Criar novo usuário.
+
+        O perfil vem de `user_data.role` quando presente
+        (`UserCreateAdmin`, endpoint admin); no registro público
+        (`UserCreate`, sem `role`) o perfil é sempre CLIENT.
+        """
         from app.services.auth import AuthService
-        
+        from app.models.user import UserRole
+
         hashed_password = AuthService.get_password_hash(user_data.password)
-        
+
         user = User(
             email=user_data.email,
             username=user_data.username,
             full_name=user_data.full_name,
             phone=user_data.phone,
-            role=user_data.role,
+            role=getattr(user_data, "role", UserRole.CLIENT),
             hashed_password=hashed_password
         )
         

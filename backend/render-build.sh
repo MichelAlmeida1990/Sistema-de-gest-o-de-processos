@@ -11,12 +11,10 @@ pip install -r requirements.txt
 echo "🗄️ Executando migrações..."
 python init_db.py
 
-# Criar usuário admin se não existir
-echo "👤 Criando usuário admin..."
-python create_admin.py
-
-# Popular dados iniciais se necessário
-echo "🌱 Populando dados iniciais..."
-python seed_data.py
+# NÃO há mais seed automático no build: nem usuário admin
+# (create_admin.py exige ADMIN_EMAIL/ADMIN_PASSWORD e é manual)
+# nem dados de exemplo (seed_data.py foi removido — semeava usuários
+# com a senha fraca 123456). O primeiro admin é criado fora da
+# aplicação, após o deploy, com as variáveis de ambiente.
 
 echo "✅ Build concluído com sucesso!"
