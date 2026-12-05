@@ -17,7 +17,6 @@ projeto-workana/
 │   ├── INDEX.md                     # Índice da documentação
 │   ├── ESTRUTURA_PROJETO.md        # Estrutura do projeto
 │   ├── COMO_TESTAR_SISTEMA.md      # Guia de testes
-│   ├── CREDENCIAIS_ATUAIS.md       # Credenciais
 │   ├── GUIA-FUNCIONALIDADES.md     # Guia de funcionalidades
 │   ├── GUIA_HUGGINGFACE.md         # Guia de IA
 │   ├── CHAT_VERIFICADO.md          # Chat com IA
@@ -74,7 +73,7 @@ projeto-workana/
 14. `start-frontend.ps1` - Iniciar frontend
 
 ### Outros
-15. `test_user.json` - Dados de teste (pode ser movido)
+15. `test_user.json` - Removido (continha credencial de teste)
 
 ## 📚 Documentação em `docs/` (13 arquivos)
 

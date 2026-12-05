@@ -2,7 +2,7 @@
 # SCHEMAS PYDANTIC
 # ===========================================
 
-from .user import UserCreate, UserUpdate, UserResponse, UserLogin, UserProfile
+from .user import UserCreate, UserCreateAdmin, UserUpdate, UserUpdateSelf, UserResponse, UserLogin, UserProfile
 from .process import ProcessCreate, ProcessUpdate, ProcessResponse, ProcessList
 from .task import TaskCreate, TaskUpdate, TaskResponse, TaskList
 from .file import FileCreate, FileResponse, FileList
@@ -20,7 +20,9 @@ from .precatorio import (
 __all__ = [
     # User schemas
     "UserCreate",
-    "UserUpdate", 
+    "UserCreateAdmin",
+    "UserUpdate",
+    "UserUpdateSelf",
     "UserResponse",
     "UserLogin",
     "UserProfile",

@@ -2,6 +2,12 @@
 # TESTES PRINCIPAIS DA API
 # ===========================================
 
+import os
+# A aplicação exige SECRET_KEY válida no boot (fail fast, sem default).
+os.environ.setdefault(
+    "SECRET_KEY", "test-secret-key-0123456789abcdef0123456789abcdef"
+)
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

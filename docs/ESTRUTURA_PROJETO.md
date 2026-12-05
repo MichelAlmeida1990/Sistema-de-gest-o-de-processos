@@ -27,7 +27,7 @@ Arquivos essenciais que devem ficar na raiz:
 - `start-frontend.ps1` - Iniciar frontend (Windows)
 
 #### Outros
-- `test_user.json` - Dados de teste (se necessário)
+- `test_user.json` - Removido (continha credencial de teste)
 
 ### 📚 Pasta `docs/`
 
@@ -35,7 +35,6 @@ Toda a documentação do projeto:
 
 - `INDEX.md` - Índice da documentação
 - `COMO_TESTAR_SISTEMA.md` - Guia de testes
-- `CREDENCIAIS_ATUAIS.md` - Credenciais de acesso
 - `GUIA-FUNCIONALIDADES.md` - Guia de funcionalidades
 - `GUIA_HUGGINGFACE.md` - Guia de IA
 - `CHAT_VERIFICADO.md` - Documentação do chat

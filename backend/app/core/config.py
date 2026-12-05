@@ -7,6 +7,13 @@ from pydantic import BaseModel, validator
 import os
 
 
+# Valor padrão antigo de SECRET_KEY, publicado no repositório e,
+# portanto, comprometido. O validador o rejeita explicitamente.
+# (Constante de módulo — atributo de classe com underscore vira
+# descritor de atributo privado no Pydantic e não compara como string.)
+_COMPROMISED_SECRET_KEY = "your-super-secret-key-change-in-production-123456789"
+
+
 class Settings(BaseModel):
     """Configurações da aplicação usando Pydantic."""
 
@@ -77,7 +84,10 @@ class Settings(BaseModel):
     # ===========================================
     # SEGURANÇA
     # ===========================================
-    SECRET_KEY: str = "your-super-secret-key-change-in-production-123456789"
+    # SECRET_KEY NÃO tem valor padrão: deve vir da variável de ambiente
+    # SECRET_KEY. Sem ela a aplicação falha na inicialização (fail fast).
+    # Gerar com: openssl rand -hex 32
+    SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     ALGORITHM: str = "HS256"
@@ -167,7 +177,23 @@ class Settings(BaseModel):
     @validator("SECRET_KEY")
     @classmethod
     def validate_secret_key(cls, v):
-        """Validar se a chave secreta é segura."""
+        """Validar se a chave secreta é segura.
+
+        Falha se ausente, curta demais ou igual ao valor padrão antigo
+        (publicado no repo e, portanto, comprometido). Sem SECRET_KEY
+        válida a aplicação nem inicializa.
+        """
+        if not v:
+            raise ValueError(
+                "SECRET_KEY não definida. Defina a variável de ambiente "
+                "SECRET_KEY (gere com: openssl rand -hex 32)"
+            )
+        if v == _COMPROMISED_SECRET_KEY:
+            raise ValueError(
+                "SECRET_KEY usa o valor padrão antigo, que foi publicado "
+                "no repositório e está comprometido. Gere uma nova com: "
+                "openssl rand -hex 32"
+            )
         if len(v) < 32:
             raise ValueError(
                 "SECRET_KEY deve ter pelo menos 32 caracteres"
@@ -231,11 +257,9 @@ class Settings(BaseModel):
             REDIS_PASSWORD=os.getenv("REDIS_PASSWORD"),
             REDIS_DB=int(os.getenv("REDIS_DB", "0")),
 
-            # Segurança
-            SECRET_KEY=os.getenv(
-                "SECRET_KEY",
-                "your-super-secret-key-change-in-production-123456789"
-            ),
+            # Segurança — sem fallback: SECRET_KEY ausente faz o boot
+            # falhar no validador (fail fast).
+            SECRET_KEY=os.getenv("SECRET_KEY") or "",
             ACCESS_TOKEN_EXPIRE_MINUTES=int(
                 os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
             ),

@@ -10,14 +10,18 @@ from enum import Enum
 from app.models.user import UserRole, UserStatus
 
 class UserCreate(BaseModel):
-    """Schema para criação de usuário."""
+    """Schema para criação de usuário (registro público).
+
+    Não contém `role`: o registro público sempre cria um CLIENTE
+    (ver `POST /auth/register`). A criação com perfil específico é
+    exclusiva de administradores via `UserCreateAdmin`.
+    """
     email: EmailStr
     username: str = Field(..., min_length=3, max_length=100)
     full_name: str = Field(..., min_length=2, max_length=255)
     password: str = Field(..., min_length=8)
     phone: Optional[str] = Field(None, max_length=20)
-    role: UserRole = UserRole.LAWYER
-    
+
     @validator('password')
     def validate_password(cls, v):
         if len(v) < 8:
@@ -30,14 +34,40 @@ class UserCreate(BaseModel):
             raise ValueError('Senha deve conter pelo menos um número')
         return v
 
+
+class UserCreateAdmin(UserCreate):
+    """Schema para criação de usuário por um administrador.
+
+    Usado apenas pelo endpoint admin `POST /users/`. Ao contrário do
+    registro público, aqui o perfil (`role`) pode ser escolhido.
+    """
+    role: UserRole = UserRole.LAWYER
+
 class UserUpdate(BaseModel):
-    """Schema para atualização de usuário."""
+    """Schema para atualização de usuário (apenas admin)."""
     email: Optional[EmailStr] = None
     username: Optional[str] = Field(None, min_length=3, max_length=100)
     full_name: Optional[str] = Field(None, min_length=2, max_length=255)
     phone: Optional[str] = Field(None, max_length=20)
     role: Optional[UserRole] = None
     status: Optional[UserStatus] = None
+    avatar_url: Optional[str] = None
+    bio: Optional[str] = None
+    timezone: Optional[str] = None
+    language: Optional[str] = None
+
+
+class UserUpdateSelf(BaseModel):
+    """Schema para o usuário atualizar o próprio perfil (`PUT /users/me`).
+
+    Deliberadamente NÃO contém `role`, `status` nem `is_active`: um
+    usuário não pode se promover nem alterar o próprio status.
+    A troca de e-mail/username continua bloqueada no endpoint.
+    """
+    email: Optional[EmailStr] = None
+    username: Optional[str] = Field(None, min_length=3, max_length=100)
+    full_name: Optional[str] = Field(None, min_length=2, max_length=255)
+    phone: Optional[str] = Field(None, max_length=20)
     avatar_url: Optional[str] = None
     bio: Optional[str] = None
     timezone: Optional[str] = None

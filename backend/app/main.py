@@ -145,61 +145,12 @@ async def startup_event():
     try:
         Base.metadata.create_all(bind=engine)
         logger.info("✅ Banco de dados inicializado")
-        
-        # Criar usuário admin automaticamente
-        from app.core.database import SessionLocal
-        from app.models.user import User
-        from app.services.auth import AuthService
-        
-        db = SessionLocal()
-        from app.models.user import UserRole
-        try:
-            # Criar/garantir ADMIN (independente do DEMO)
-            try:
-                admin_user = db.query(User).filter(User.email == "admin@sistema.com").first()
-                if not admin_user:
-                    admin_user = User(
-                        email="admin@sistema.com",
-                        username="admin",
-                        full_name="Administrador",
-                        hashed_password=AuthService.get_password_hash("123456"),
-                        is_active=True,
-                        is_verified=True,
-                        role=UserRole.ADMIN
-                    )
-                    db.add(admin_user)
-                    db.commit()
-                    logger.info("✅ Usuário admin criado automaticamente")
-                else:
-                    logger.info("✅ Usuário admin já existe")
-            except Exception as e:
-                logger.error(f"❌ Erro ao criar/garantir usuário admin: {e}")
-                db.rollback()
 
-            # Criar/garantir DEMO (não-admin), mesmo que admin falhe
-            try:
-                demo_user = db.query(User).filter(User.email == "demo@demo.com").first()
-                if not demo_user:
-                    demo_user = User(
-                        email="demo@demo.com",
-                        username="demo",
-                        full_name="Usuário Demo",
-                        hashed_password=AuthService.get_password_hash("demo123"),
-                        is_active=True,
-                        is_verified=True,
-                        role=UserRole.ASSISTANT
-                    )
-                    db.add(demo_user)
-                    db.commit()
-                    logger.info("✅ Usuário DEMO criado (demo@demo.com / demo123)")
-                else:
-                    logger.info("✅ Usuário DEMO já existe")
-            except Exception as e:
-                logger.error(f"❌ Erro ao criar/garantir usuário DEMO: {e}")
-                db.rollback()
-        finally:
-            db.close()
-            
+        # NÃO existe mais seed automático de usuários: as contas fracas
+        # admin@sistema.com / demo@demo.com (senhas publicadas no README)
+        # foram removidas. O primeiro admin é criado fora da aplicação,
+        # com `python backend/create_admin.py` e as variáveis de ambiente
+        # ADMIN_EMAIL / ADMIN_PASSWORD (ver README.md).
     except Exception as e:
         logger.error(f"❌ Erro ao inicializar banco: {e}")
     

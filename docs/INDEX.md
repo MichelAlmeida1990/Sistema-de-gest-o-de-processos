@@ -4,8 +4,7 @@ Bem-vindo à documentação do **Gestor Jurídico - Sistema Jurídico Inteligent
 
 ## 🚀 Início Rápido
 
-- **[README.md](../README.md)** - Documentação principal do projeto
-- **[Credenciais de Acesso](CREDENCIAIS_ATUAIS.md)** - Credenciais para login no sistema
+- **[README.md](../README.md)** - Documentação principal do projeto (inclui o primeiro acesso)
 
 ## 🧪 Testes e Qualidade
 
