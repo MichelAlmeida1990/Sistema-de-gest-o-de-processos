@@ -9,10 +9,10 @@ import {
   EyeOutlined, FilterOutlined, ReloadOutlined
 } from '@ant-design/icons'
 import { useAuth } from '../hooks/useAuth'
+import { PageHeader } from '../components/layout/PageHeader'
 import { processService, Process, ProcessCreate, ProcessUpdate } from '../services/processService'
 import dayjs from 'dayjs'
 
-const { Title } = Typography
 const { Option } = Select
 const { RangePicker } = DatePicker
 
@@ -327,75 +327,22 @@ export const ProcessesPage: React.FC = () => {
   ]
 
   return (
-    <div style={{ padding: '24px' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Row justify="space-between" align="middle">
-          <Col>
-            <Title level={2} style={{ margin: 0 }}>
-              Processos
-              <Badge count={total} style={{ marginLeft: '16px' }} />
-            </Title>
-          </Col>
-          <Col>
-            <Space>
-              <Button 
-                size="small"
-                onClick={async () => {
-                  const token = localStorage.getItem('token')
-                  console.log('🔍 Token atual:', token)
-                  if (!token || token === 'undefined') {
-                    message.error('Token não encontrado! Faça login novamente.')
-                    window.location.href = '/login'
-                  } else {
-                    console.log('🔑 Token:', token.substring(0, 30) + '...')
-                    
-                    // Testar se o token funciona fazendo uma requisição
-                    try {
-                      const response = await fetch('http://localhost:8000/api/v1/processes/', {
-                        headers: {
-                          'Authorization': `Bearer ${token}`,
-                          'Content-Type': 'application/json'
-                        }
-                      })
-                      
-                      console.log('🧪 Teste de token - Status:', response.status)
-                      
-                      if (response.ok) {
-                        message.success('Token válido e funcionando!')
-                      } else {
-                        message.error(`Token rejeitado pelo servidor: ${response.status}`)
-                        console.log('❌ Resposta do servidor:', await response.text())
-                      }
-                    } catch (error) {
-                      message.error('Erro ao testar token')
-                      console.error('❌ Erro no teste:', error)
-                    }
-                  }
-                }}
-                style={{ fontSize: '11px' }}
-              >
-                🧪 Testar Token
-              </Button>
-              <Button 
-                icon={<ReloadOutlined />} 
-                onClick={loadProcesses}
-                loading={loading}
-              >
-                Atualizar
-              </Button>
-              <Button 
-                type="primary" 
-                icon={<PlusOutlined />}
-                onClick={handleCreateProcess}
-              >
-                Novo Processo
-              </Button>
-            </Space>
-          </Col>
-        </Row>
-      </div>
-
+    <div>
+      <PageHeader
+        title={<>Processos <Badge count={total} style={{ marginLeft: '8px' }} /></>}
+        description="Processos do escritório com busca, filtros e acompanhamento"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Processos' }]}
+        extra={(
+          <>
+            <Button icon={<ReloadOutlined />} onClick={loadProcesses} loading={loading}>
+              Atualizar
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleCreateProcess}>
+              Novo Processo
+            </Button>
+          </>
+        )}
+      />
       {/* Filtros */}
       <Card style={{ marginBottom: '24px' }}>
         <Row gutter={[16, 16]}>

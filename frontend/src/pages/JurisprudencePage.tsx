@@ -42,7 +42,7 @@ const { TextArea } = Input
 const { Panel } = Collapse
 const { TabPane } = Tabs
 
-export const JurisprudencePage: React.FC = () => {
+export const JurisprudencePage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [form] = Form.useForm()
   const [compareForm1] = Form.useForm()
   const [compareForm2] = Form.useForm()
@@ -242,10 +242,12 @@ export const JurisprudencePage: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      <Title level={2}>
-        <FileSearchOutlined /> Assistente de Jurisprudência
-      </Title>
+    <div style={{ padding: embedded ? '0' : '24px' }}>
+      {!embedded && (
+        <Title level={2}>
+          <FileSearchOutlined /> Jurisprudência
+        </Title>
+      )}
 
       <Tabs activeKey={activeTab} onChange={setActiveTab} style={{ marginTop: 16 }}>
         {/* Análise de Jurisprudência */}

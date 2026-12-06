@@ -14,9 +14,12 @@ import {
   WalletOutlined, FileTextOutlined, TeamOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import { useSearchParams } from 'react-router-dom'
+import { PageHeader } from '../components/layout/PageHeader'
+import { PrecatoriosPage } from './PrecatoriosPage'
 import { financialService } from '../services/financialService'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 const { Option } = Select
 
 interface Payment {
@@ -37,7 +40,13 @@ export const FinancialPage: React.FC = () => {
   const [searchText, setSearchText] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [isModalVisible, setIsModalVisible] = useState(false)
-  const [activeTab, setActiveTab] = useState('overview')
+  // Aba selecionada via query `?aba=precatorios` (redirect da rota antiga)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get('aba') === 'precatorios' ? 'precatorios' : 'overview'
+
+  const handleTabChange = (key: string) => {
+    setSearchParams(key === 'precatorios' ? { aba: 'precatorios' } : {}, { replace: true })
+  }
   const [financialData, setFinancialData] = useState<any>(null)
   const [revenueByArea, setRevenueByArea] = useState<any[]>([])
   const [monthlyTrends, setMonthlyTrends] = useState<any[]>([])
@@ -560,16 +569,11 @@ export const FinancialPage: React.FC = () => {
 
   return (
     <div style={{ padding: '0' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
-          Módulo Financeiro
-        </Title>
-        <Text style={{ color: '#666', fontSize: '16px' }}>
-          Controle de receitas e pagamentos de parceiros
-        </Text>
-      </div>
-
+      <PageHeader
+        title="Financeiro"
+        description="Controle de receitas e pagamentos de parceiros"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Financeiro' }]}
+      />
       {/* Statistics */}
       <Row gutter={[24, 24]} style={{ marginBottom: '32px' }}>
         {stats.map((stat, index) => (
@@ -660,7 +664,7 @@ export const FinancialPage: React.FC = () => {
       >
         <Tabs
           activeKey={activeTab}
-          onChange={setActiveTab}
+          onChange={handleTabChange}
           items={[
             {
               key: 'overview',
@@ -711,6 +715,16 @@ export const FinancialPage: React.FC = () => {
                 </span>
               ),
               children: renderPaymentsTab()
+            },
+            {
+              key: 'precatorios',
+              label: (
+                <span>
+                  <BankOutlined />
+                  Precatórios
+                </span>
+              ),
+              children: <PrecatoriosPage />
             }
           ]}
         />

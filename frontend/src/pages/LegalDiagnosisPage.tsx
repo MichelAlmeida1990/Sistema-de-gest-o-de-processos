@@ -241,7 +241,7 @@ export const LegalDiagnosisPage: React.FC = () => {
   ]
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div>
       <Row gutter={[24, 24]}>
         {/* Formulário de Diagnóstico */}
         <Col xs={24} lg={12}>

@@ -34,7 +34,7 @@ interface Delivery {
   value: number
 }
 
-export const DeliveriesPage: React.FC = () => {
+export const DeliveriesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [loading, setLoading] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -330,15 +330,17 @@ export const DeliveriesPage: React.FC = () => {
 
   return (
     <div style={{ padding: '0' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
-          Gestão de Entregas
-        </Title>
-        <Text style={{ color: '#666', fontSize: '16px' }}>
-          Controle de entregas de cálculos e documentos
-        </Text>
-      </div>
+      {!embedded && (
+              <div style={{ marginBottom: '24px' }}>
+                <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
+                  Gestão de Entregas
+                </Title>
+                <Text style={{ color: '#666', fontSize: '16px' }}>
+                  Controle de entregas de cálculos e documentos
+                </Text>
+              </div>
+
+      )}
 
       {/* Statistics */}
       <Row gutter={[24, 24]} style={{ marginBottom: '32px' }}>

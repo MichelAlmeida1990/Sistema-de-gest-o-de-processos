@@ -14,10 +14,13 @@ import {
   FileExcelOutlined, FileZipOutlined, FilePptOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import { useSearchParams } from 'react-router-dom'
+import { PageHeader } from '../components/layout/PageHeader'
+import { DeliveriesPage } from './DeliveriesPage'
 import { createDeliveryEvent } from '../store/timelineStore'
 import { useAuthStore } from '../store/authStore'
 
-const { Title, Text, Paragraph } = Typography
+const { Text } = Typography
 const { Option } = Select
 const { TextArea } = Input
 const { Dragger } = Upload
@@ -55,6 +58,13 @@ export const FileManagerPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [isModalVisible, setIsModalVisible] = useState(false)
   const [editingFile, setEditingFile] = useState<FileItem | null>(null)
+  // Aba selecionada via query `?aba=entregas` (redirect da rota antiga)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get('aba') === 'entregas' ? 'deliveries' : 'files'
+
+  const handleTabChange = (key: string) => {
+    setSearchParams(key === 'deliveries' ? { aba: 'entregas' } : {}, { replace: true })
+  }
   const [form] = Form.useForm()
   
   // Usar o store de autenticação para obter o usuário atual
@@ -432,16 +442,14 @@ export const FileManagerPage: React.FC = () => {
 
   return (
     <div style={{ padding: '0' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
-          Gerenciador de Arquivos
-        </Title>
-        <Text style={{ color: '#666', fontSize: '16px' }}>
-          Organize e gerencie todos os documentos dos processos
-        </Text>
-      </div>
+      <PageHeader
+        title="Arquivos e Entregas"
+        description="Organize e gerencie todos os documentos dos processos"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Arquivos e Entregas' }]}
+      />
 
+      <Tabs activeKey={activeTab} onChange={handleTabChange}>
+        <TabPane tab="Arquivos" key="files">
       {/* Upload Area */}
       <Card
         style={{
@@ -604,6 +612,11 @@ export const FileManagerPage: React.FC = () => {
         )}
       </Card>
 
+        </TabPane>
+        <TabPane tab="Entregas" key="deliveries">
+          <DeliveriesPage embedded />
+        </TabPane>
+      </Tabs>
       {/* Modal para editar arquivo */}
       <Modal
         title="Editar Arquivo"

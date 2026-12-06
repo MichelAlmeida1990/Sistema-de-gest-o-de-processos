@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react'
-import { 
-  Card, Table, Button, Input, Select, DatePicker, Modal, Form, 
+import {
+  Card, Table, Button, Input, Select, DatePicker, Modal, Form,
   Tag, Progress, Space, Typography, message, Row, Col, Badge,
-  Tooltip, Popconfirm
+  Tooltip, Popconfirm, Segmented
 } from 'antd'
-import { 
-  PlusOutlined, SearchOutlined, EditOutlined, DeleteOutlined, 
+import {
+  PlusOutlined, SearchOutlined, EditOutlined, DeleteOutlined,
   EyeOutlined, ReloadOutlined, ClockCircleOutlined
 } from '@ant-design/icons'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { PageHeader } from '../components/layout/PageHeader'
+import { KanbanPage } from './KanbanPage'
 import { taskService, Task, TaskCreate, TaskUpdate } from '../services/taskService'
 import dayjs from 'dayjs'
 
-const { Title } = Typography
 const { Option } = Select
 
 export const TasksPage: React.FC = () => {
@@ -27,6 +29,9 @@ export const TasksPage: React.FC = () => {
   const [total, setTotal] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Visão Lista ⇄ Kanban (o Kanban deixou de ser rota própria)
+  const view = searchParams.get('visao') === 'kanban' ? 'kanban' : 'lista'
   
   const { user } = useAuth()
 
@@ -357,37 +362,35 @@ export const TasksPage: React.FC = () => {
   ]
 
   return (
-    <div style={{ padding: '24px' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Row justify="space-between" align="middle">
-          <Col>
-            <Title level={2} style={{ margin: 0 }}>
-              Tarefas
-              <Badge count={total} style={{ marginLeft: '16px' }} />
-            </Title>
-          </Col>
-          <Col>
-            <Space>
-              <Button 
-                icon={<ReloadOutlined />} 
-                onClick={loadTasks}
-                loading={loading}
-              >
-                Atualizar
-              </Button>
-              <Button 
-                type="primary" 
-                icon={<PlusOutlined />}
-                onClick={handleCreateTask}
-              >
-                Nova Tarefa
-              </Button>
-            </Space>
-          </Col>
-        </Row>
-      </div>
+    <div>
+      <PageHeader
+        title={<>Tarefas e Prazos <Badge count={total} style={{ marginLeft: '8px' }} /></>}
+        description="Tarefas, prazos e Kanban em um só lugar"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Tarefas e Prazos' }]}
+        extra={(
+          <>
+            <Segmented
+              options={[
+                { label: 'Lista', value: 'lista' },
+                { label: 'Kanban', value: 'kanban' },
+              ]}
+              value={view}
+              onChange={(value) =>
+                setSearchParams(value === 'kanban' ? { visao: 'kanban' } : {}, { replace: true })
+              }
+            />
+            <Button icon={<ReloadOutlined />} onClick={loadTasks} loading={loading}>
+              Atualizar
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleCreateTask}>
+              Nova Tarefa
+            </Button>
+          </>
+        )}
+      />
 
+      {view === 'lista' ? (
+      <>
       {/* Filtros */}
       <Card style={{ marginBottom: '24px' }}>
         <Row gutter={[16, 16]}>
@@ -457,6 +460,10 @@ export const TasksPage: React.FC = () => {
         />
       </Card>
 
+      </>
+      ) : (
+        <KanbanPage embedded />
+      )}
       {/* Modal de Criação/Edição */}
       <Modal
         title={editingTask ? 'Editar Tarefa' : 'Nova Tarefa'}

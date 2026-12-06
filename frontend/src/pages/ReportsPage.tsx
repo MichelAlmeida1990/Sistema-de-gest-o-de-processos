@@ -14,6 +14,7 @@ import {
 import dayjs from 'dayjs'
 import { reportExportService } from '../services/reportExportService'
 import { dashboardService } from '../services/dashboardService'
+import { PageHeader } from '../components/layout/PageHeader'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -326,10 +327,12 @@ export const ReportsPage: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '24px', background: '#f5f5f5', minHeight: '100vh' }}>
-      <Title level={2} style={{ marginBottom: '24px', color: '#1890ff' }}>
-        📊 Relatórios e Análises
-      </Title>
+    <div>
+      <PageHeader
+        title="Relatórios e Análises"
+        description="Relatórios, métricas e análises do escritório"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Relatórios' }]}
+      />
 
       {/* Filtros e Controles */}
       <Card

@@ -36,7 +36,7 @@ interface KanbanColumn {
   tasks: Task[]
 }
 
-export const KanbanPage: React.FC = () => {
+export const KanbanPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [loading, setLoading] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [assigneeFilter, setAssigneeFilter] = useState('all')
@@ -328,7 +328,7 @@ export const KanbanPage: React.FC = () => {
                 style={{
                   width: `${task.progress}%`,
                   height: '100%',
-                  background: 'linear-gradient(135deg, #031f5f 0%, #00afee 100%)',
+                  background: '#1677ff',
                   transition: 'width 0.3s ease'
                 }}
               />
@@ -341,15 +341,17 @@ export const KanbanPage: React.FC = () => {
 
   return (
     <div style={{ padding: '0' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
-          Kanban de Tarefas
-        </Title>
-        <Text style={{ color: '#666', fontSize: '16px' }}>
-          Visualização em colunas das tarefas de cálculo
-        </Text>
-      </div>
+      {!embedded && (
+              <div style={{ marginBottom: '24px' }}>
+                <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
+                  Kanban de Tarefas
+                </Title>
+                <Text style={{ color: '#666', fontSize: '16px' }}>
+                  Visualização em colunas das tarefas de cálculo
+                </Text>
+              </div>
+
+      )}
 
       {/* Filters and Actions */}
       <Card
@@ -404,9 +406,7 @@ export const KanbanPage: React.FC = () => {
                 icon={<PlusOutlined />}
                 onClick={handleCreateTask}
                 style={{
-                  borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #031f5f 0%, #00afee 100%)',
-                  border: 'none'
+                  borderRadius: '12px'
                 }}
               >
                 Nova Tarefa

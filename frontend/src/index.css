@@ -1,9 +1,6 @@
 /* Importar fonte Inter */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-/* Importar estilos de botões modernos */
-@import './styles/buttons.css';
-
 /* Importar estilos mobile */
 @import './styles/mobile.css';
 
@@ -29,13 +26,13 @@
 }
 
 .ant-layout-sider::-webkit-scrollbar-thumb {
-  background: rgba(25, 25, 112, 0.4);
+  background: rgba(0, 0, 0, 0.25);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 .ant-layout-sider::-webkit-scrollbar-thumb:hover {
-  background: rgba(25, 25, 112, 0.6);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 /* Barra de rolagem para divs com scroll personalizado */
@@ -49,24 +46,24 @@ div[style*="overflowY: auto"]::-webkit-scrollbar-track {
 }
 
 div[style*="overflowY: auto"]::-webkit-scrollbar-thumb {
-  background: rgba(25, 25, 112, 0.3);
+  background: rgba(0, 0, 0, 0.2);
   border-radius: 3px;
   transition: all 0.3s ease;
 }
 
 div[style*="overflowY: auto"]::-webkit-scrollbar-thumb:hover {
-  background: rgba(25, 25, 112, 0.5);
+  background: rgba(0, 0, 0, 0.3);
 }
 
 /* Scrollbar para Firefox */
 .ant-layout-sider {
   scrollbar-width: thin;
-  scrollbar-color: rgba(25, 25, 112, 0.3) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
 
 div[style*="overflowY: auto"] {
   scrollbar-width: thin;
-  scrollbar-color: rgba(25, 25, 112, 0.3) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
 
 /* Reset e configurações base */
@@ -87,7 +84,7 @@ body {
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: #f3f4f6;
   color: #0f172a;
   font-weight: 400;
   overflow-x: hidden; /* Previne scroll horizontal */
@@ -119,8 +116,8 @@ body {
 .ant-select-focused .ant-select-selector,
 .ant-picker-focused {
   background-color: #ffffff !important;
-  border-color: #031f5f !important;
-  box-shadow: 0 0 0 2px rgba(3, 31, 95, 0.2) !important;
+  border-color: #1677ff !important;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.2) !important;
 }
 
 /* Tabelas com tema claro */
@@ -167,33 +164,33 @@ body {
 /* Botões com tema claro */
 .ant-btn-default {
   background-color: #ffffff !important;
-  border-color: #20b2aa !important;
-  color: #20b2aa !important;
+  border-color: #d9d9d9 !important;
+  color: #111827 !important;
   font-weight: 500 !important;
 }
 
 .ant-btn-default:hover {
-  background-color: #20b2aa !important;
-  border-color: #20b2aa !important;
-  color: #ffffff !important;
+  background-color: #f3f4f6 !important;
+  border-color: #1677ff !important;
+  color: #1677ff !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(32, 178, 170, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(22, 119, 255, 0.2) !important;
 }
 
 /* Botões secundários - Verde azulado */
 .ant-btn-secondary {
-  background-color: #20b2aa !important;
-  border-color: #20b2aa !important;
+  background-color: #1677ff !important;
+  border-color: #1677ff !important;
   color: #ffffff !important;
   font-weight: 500 !important;
 }
 
 .ant-btn-secondary:hover {
-  background-color: #1a9b94 !important;
-  border-color: #1a9b94 !important;
+  background-color: #4096ff !important;
+  border-color: #4096ff !important;
   color: #ffffff !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(32, 178, 170, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(22, 119, 255, 0.3) !important;
 }
 
 /* Botões terciários - Laranja suave */
@@ -293,7 +290,7 @@ body {
     left: 0 !important;
     right: 0 !important;
     padding: 0 12px !important;
-    background: linear-gradient(135deg, rgba(135, 206, 235, 0.85) 0%, rgba(100, 149, 237, 0.75) 100%) !important;
+    background: #ffffff !important;
     backdrop-filter: blur(20px) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
@@ -588,14 +585,14 @@ body {
 
 :root {
   /* Cores principais */
-  --color-primary: #031f5f;
-  --color-primary-light: #191970;
+  --color-primary: #1677ff;
+  --color-primary-light: #4096ff;
   --color-secondary: #ca00ca;
   --color-accent: #c2af00;
   --color-success: #52c41a;
   --color-warning: #faad14;
   --color-error: #ff4d4f;
-  --color-info: #191970;
+  --color-info: #1677ff;
   
   /* Cores neutras */
   --color-white: #ffffff;
@@ -733,7 +730,7 @@ body {
 
 .custom-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(3, 31, 95, 0.1);
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1);
 }
 
 /* ===========================================
@@ -840,24 +837,22 @@ body {
 }
 
 .ant-btn-primary {
-  background: linear-gradient(135deg, rgba(135, 206, 235, 0.9) 0%, rgba(100, 149, 237, 0.8) 100%) !important;
+  background: #1677ff !important;
   border: none !important;
 }
 
 .ant-btn-text {
-  color: #191970 !important;
-  background: rgba(255, 255, 255, 0.2) !important;
-  backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  color: #111827 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .ant-btn-text:hover {
-  color: #191970 !important;
-  background: rgba(255, 255, 255, 0.3) !important;
-  backdrop-filter: blur(15px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+  color: #1677ff !important;
+  background: #f3f4f6 !important;
+  border: none !important;
+  box-shadow: none !important;
   transform: translateY(-1px) !important;
 }
 
@@ -874,8 +869,8 @@ body {
 .ant-input-password:focus,
 .ant-input-focused,
 .ant-input-password-focused {
-  border-color: #031f5f !important;
-  box-shadow: 0 0 0 2px rgba(3, 31, 95, 0.1) !important;
+  border-color: #1677ff !important;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1) !important;
 }
 
 /* Menu moderno */
@@ -890,28 +885,28 @@ body {
 }
 
 .ant-menu-item:hover {
-  background: rgba(25, 25, 112, 0.1) !important;
+  background: rgba(22, 119, 255, 0.06) !important;
 }
 
 .ant-menu-item-selected {
-  background: rgba(25, 25, 112, 0.6) !important;
-  color: white !important;
+  background: #e6f4ff !important;
+  color: #1677ff !important;
 }
 
 .ant-dropdown-menu {
   background: rgba(255, 255, 255, 0.95) !important;
-  border: 1px solid rgba(25, 25, 112, 0.2) !important;
+  border: 1px solid #e5e7eb !important;
   border-radius: 12px !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
 }
 
 .ant-dropdown-menu-item {
-  color: #191970 !important;
+  color: #111827 !important;
 }
 
 .ant-dropdown-menu-item:hover {
-  background: rgba(25, 25, 112, 0.1) !important;
-  color: #191970 !important;
+  background: rgba(22, 119, 255, 0.06) !important;
+  color: #111827 !important;
 }
 
 /* Layout moderno */
@@ -920,14 +915,14 @@ body {
 }
 
 .ant-layout-header {
-  background: linear-gradient(135deg, rgba(135, 206, 235, 0.85) 0%, rgba(100, 149, 237, 0.75) 100%) !important;
+  background: #ffffff !important;
   backdrop-filter: blur(20px) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
 .ant-layout-sider {
-  background: linear-gradient(135deg, rgba(135, 206, 235, 0.85) 0%, rgba(100, 149, 237, 0.75) 100%) !important;
+  background: #ffffff !important;
   backdrop-filter: blur(20px) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.2) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
@@ -985,7 +980,7 @@ body {
   
   .ant-layout-header {
     left: 240px !important;
-    background: linear-gradient(135deg, rgba(135, 206, 235, 0.85) 0%, rgba(100, 149, 237, 0.75) 100%) !important;
+    background: #ffffff !important;
     backdrop-filter: blur(20px) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
@@ -1101,12 +1096,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, rgba(135, 206, 235, 0.9) 0%, rgba(100, 149, 237, 0.8) 100%);
+  background: #d9d9d9;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%);
+  background: #bfbfbf;
 }
 
 /* ===========================================
@@ -1253,14 +1248,14 @@ body {
 
 /* Focus styles */
 *:focus {
-  outline: 2px solid #191970;
+  outline: 2px solid #1677ff;
   outline-offset: 2px;
 }
 
 /* Selection styles */
 ::selection {
-  background: rgba(0, 175, 238, 0.2);
-  color: #031f5f;
+  background: rgba(22, 119, 255, 0.2);
+  color: #111827;
 }
 
 /* Dark mode styles */
@@ -1419,7 +1414,7 @@ body {
   
   .gradient-text {
     -webkit-text-fill-color: initial !important;
-    color: #031f5f !important;
+    color: #111827 !important;
   }
 }
 

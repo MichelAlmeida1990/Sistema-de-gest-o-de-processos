@@ -10,9 +10,10 @@ import {
   MessageOutlined, PaperClipOutlined, EyeOutlined, DownloadOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
+import { PageHeader } from '../components/layout/PageHeader'
 import { useTimelineStore, TimelineEvent } from '../store/timelineStore'
 
-const { Title, Text, Paragraph } = Typography
+const { Text, Paragraph } = Typography
 const { Option } = Select
 const { TextArea } = Input
 
@@ -271,16 +272,11 @@ export const TimelinePage: React.FC = () => {
 
   return (
     <div style={{ padding: '0' }}>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <Title level={2} style={{ margin: 0, color: '#031f5f' }}>
-          Timeline de Atividades
-        </Title>
-        <Text style={{ color: '#666', fontSize: '16px' }}>
-          Histórico completo de eventos e atividades dos processos
-        </Text>
-      </div>
-
+      <PageHeader
+        title="Timeline de Atividades"
+        description="Histórico completo de eventos e atividades dos processos"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Timeline' }]}
+      />
       {/* Filters and Actions */}
       <Card
         style={{
