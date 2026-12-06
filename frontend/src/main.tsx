@@ -27,8 +27,8 @@ const queryClient = new QueryClient({
 // Tema customizado do Ant Design
 const theme = {
   token: {
-    colorPrimary: '#031f5f',
-    colorInfo: '#00afee',
+    colorPrimary: '#1677ff',
+    colorInfo: '#1677ff',
     colorSuccess: '#52c41a',
     colorWarning: '#faad14',
     colorError: '#ff4d4f',
@@ -53,23 +53,23 @@ const theme = {
       bodyBg: 'transparent',
     },
     Button: {
-      colorPrimary: '#031f5f',
-      colorPrimaryHover: '#00afee',
+      colorPrimary: '#1677ff',
+      colorPrimaryHover: '#4096ff',
       borderRadius: 12,
       fontSize: 14,
       fontWeight: 600,
-      boxShadow: '0 4px 12px rgba(3, 31, 95, 0.15)',
+      boxShadow: '0 4px 12px rgba(22, 119, 255, 0.15)',
     },
     Card: {
-      borderRadius: 16,
+      borderRadius: 12,
       boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
       colorBgContainer: '#ffffff',
     },
     Menu: {
       itemBg: 'transparent',
-      itemSelectedBg: 'rgba(0, 175, 238, 0.1)',
-      itemSelectedColor: '#00afee',
-      itemHoverBg: 'rgba(0, 175, 238, 0.05)',
+      itemSelectedBg: '#e6f4ff',
+      itemSelectedColor: '#1677ff',
+      itemHoverBg: 'rgba(22, 119, 255, 0.06)',
       borderRadius: 12,
       fontSize: 14,
       fontWeight: 500,

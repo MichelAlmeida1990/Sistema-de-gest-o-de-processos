@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { PageHeader } from '../components/layout/PageHeader'
 import { 
   Card, 
   Typography, 
@@ -28,8 +30,14 @@ const { Search } = Input
 const { TabPane } = Tabs
 
 export const SearchPage: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('')
+  // Termo inicial vem da busca do header (`/search?q=...`)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') ?? '')
   const [activeTab, setActiveTab] = useState('all')
+
+  useEffect(() => {
+    setSearchTerm(searchParams.get('q') ?? '')
+  }, [searchParams])
 
   // Dados mock para demonstração
   const searchResults = {
@@ -137,7 +145,7 @@ export const SearchPage: React.FC = () => {
 
   const handleSearch = (value: string) => {
     setSearchTerm(value)
-    console.log('Buscar por:', value)
+    setSearchParams(value ? { q: value } : {}, { replace: true })
   }
 
   const renderResults = (items: any[], type: string) => {
@@ -204,17 +212,12 @@ export const SearchPage: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      <div style={{ marginBottom: '24px' }}>
-        <Title level={2} style={{ margin: 0, color: '#191970' }}>
-          <SearchOutlined style={{ marginRight: '12px' }} />
-          Busca Global
-        </Title>
-        <Text type="secondary">
-          Encontre processos, tarefas, entregas e informações financeiras
-        </Text>
-      </div>
-
+    <div>
+      <PageHeader
+        title="Busca Global"
+        description="Encontre processos, tarefas, entregas e informações financeiras"
+        breadcrumb={[{ label: 'Início', path: '/dashboard' }, { label: 'Busca' }]}
+      />
       <Card
         style={{
           background: 'linear-gradient(135deg, rgba(135, 206, 235, 0.1) 0%, rgba(100, 149, 237, 0.05) 100%)',
@@ -235,6 +238,8 @@ export const SearchPage: React.FC = () => {
                 </Button>
               }
               size="large"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               onSearch={handleSearch}
               style={{ width: '100%' }}
             />

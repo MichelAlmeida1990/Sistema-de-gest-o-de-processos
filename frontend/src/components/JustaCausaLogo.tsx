@@ -72,13 +72,13 @@ export const JustaCausaLogo: React.FC<JustaCausaLogoProps> = ({
             fontWeight: '700',
             fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             letterSpacing: '-0.5px',
-            color: darkMode ? '#ffffff' : '#191970',
+            color: darkMode ? '#ffffff' : '#111827',
             lineHeight: '1.2'
           }}>
             Gestor Jurídico
           </div>
           <div style={{
-            color: darkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(25, 25, 112, 0.7)',
+            color: darkMode ? 'rgba(255, 255, 255, 0.7)' : '#6b7280',
             fontSize: '11px',
             fontWeight: '500',
             letterSpacing: '1.5px',

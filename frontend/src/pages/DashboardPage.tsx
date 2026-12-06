@@ -5,14 +5,15 @@ import {
 } from 'antd'
 import {
   FileTextOutlined, ClockCircleOutlined,
-  CheckCircleOutlined, BellOutlined, 
-  TrophyOutlined, RocketOutlined, BarChartOutlined,
-  ArrowUpOutlined, DollarOutlined
+  CheckCircleOutlined, BellOutlined,
+  TrophyOutlined,
+  ArrowUpOutlined, DollarOutlined, PlusOutlined
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useMobile } from '../hooks/useMobile'
 import { NativeMobileDashboardPage } from './mobile/NativeMobileDashboardPage'
+import { PageHeader } from '../components/layout/PageHeader'
 import { dashboardService } from '../services/dashboardService'
 
 const { Title, Text } = Typography
@@ -67,10 +68,6 @@ export const DashboardPage: React.FC = () => {
 
   const handleComecarAgora = () => {
     navigate('/processes')
-  }
-
-  const handleVerRelatorios = () => {
-    navigate('/reports')
   }
 
   const handleStatClick = (title: string) => {
@@ -190,113 +187,16 @@ export const DashboardPage: React.FC = () => {
   }
 
   return (
-    <div style={{ 
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
-      padding: '24px',
-      maxWidth: '100%',
-      overflow: 'hidden'
-    }}>
-      {/* Hero Section */}
-      <div style={{
-        background: 'linear-gradient(135deg, #031f5f 0%, #00afee 50%, #ca00ca 100%)',
-        borderRadius: '20px',
-        padding: '48px 32px',
-        marginBottom: '32px',
-        position: 'relative',
-        overflow: 'hidden',
-        color: 'white'
-      }}>
-        <Row justify="space-between" align="middle" gutter={[16, 16]}>
-          <Col xs={24} lg={16}>
-            <Title level={1} style={{ 
-              color: 'white', 
-              marginBottom: '16px',
-              fontSize: window.innerWidth < 768 ? '32px' : '48px',
-              fontWeight: '700',
-              lineHeight: 1.2
-            }}>
-              Bem-vindo ao Sistema
-              <br />
-              <span style={{ 
-                background: 'linear-gradient(45deg, #ccff00, #00afee)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
-              }}>
-                Jurídico Inteligente
-              </span>
-            </Title>
-            <Text style={{ 
-              color: 'rgba(255, 255, 255, 0.9)', 
-              fontSize: '18px',
-              display: 'block',
-              marginBottom: '24px'
-            }}>
-              Olá, {user?.full_name || user?.username}! Gerencie seus processos jurídicos com inteligência
-            </Text>
-            <Space>
-              <Button 
-                type="primary" 
-                size="large"
-                icon={<RocketOutlined />}
-                onClick={handleComecarAgora}
-                style={{
-                  background: 'linear-gradient(45deg, #ccff00, #00afee)',
-                  border: 'none',
-                  borderRadius: '12px',
-                  height: '48px',
-                  padding: '0 32px',
-                  fontWeight: '600'
-                }}
-              >
-                Começar Agora
-              </Button>
-              <Button 
-                size="large"
-                icon={<BarChartOutlined />}
-                onClick={handleVerRelatorios}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  color: 'white',
-                  borderRadius: '12px',
-                  height: '48px',
-                  padding: '0 32px'
-                }}
-              >
-                Ver Relatórios
-              </Button>
-            </Space>
-          </Col>
-          <Col xs={24} lg={6} style={{ textAlign: 'center' }}>
-            <div style={{
-              width: window.innerWidth < 768 ? '150px' : '200px',
-              height: window.innerWidth < 768 ? '150px' : '200px',
-              background: 'rgba(255, 255, 255, 0.1)',
-              borderRadius: '20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
-              margin: '0 auto'
-            }}>
-              <img 
-                src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=300&h=300&fit=crop" 
-                alt="Professional Office"
-                style={{
-                  width: window.innerWidth < 768 ? '130px' : '180px',
-                  height: window.innerWidth < 768 ? '130px' : '180px',
-                  borderRadius: '16px',
-                  objectFit: 'cover'
-                }}
-              />
-            </div>
-          </Col>
-        </Row>
-      </div>
-
+    <div>
+      <PageHeader
+        title="Início"
+        description={`Bom dia, ${user?.full_name || user?.username} — aqui está o resumo do escritório hoje.`}
+        extra={(
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleComecarAgora}>
+            Novo processo
+          </Button>
+        )}
+      />
       {/* Stats Cards */}
       <Row gutter={[24, 24]} style={{ marginBottom: '32px' }}>
         {stats.map((stat, index) => (

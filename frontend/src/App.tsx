@@ -9,13 +9,10 @@ import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ProcessesPage } from './pages/ProcessesPage'
 import { TasksPage } from './pages/TasksPage'
-import { DeliveriesPage } from './pages/DeliveriesPage'
 import { FinancialPage } from './pages/FinancialPage'
-import { KanbanPage } from './pages/KanbanPage'
 import { TimelinePage } from './pages/TimelinePage'
 import { FileManagerPage } from './pages/FileManagerPage'
 import { ReportsPage } from './pages/ReportsPage'
-import { PrecatoriosPage } from './pages/PrecatoriosPage'
 import { AdminPage } from './pages/AdminPage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { SearchPage } from './pages/SearchPage'
@@ -23,11 +20,47 @@ import { FunnelPage } from './pages/FunnelPage'
 import { RDStationPage } from './pages/RDStationPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { DeadlineCalculatorPage } from './pages/DeadlineCalculatorPage'
-import { LegalDiagnosisPage } from './pages/LegalDiagnosisPage'
-import { JurisprudencePage } from './pages/JurisprudencePage'
+import { InteligenciaPage } from './pages/InteligenciaPage'
 
 // Componentes de Layout
 import { AppLayout } from './components/layout/AppLayout'
+
+// Rotas únicas — as MESMAS no desktop e no mobile. Antes eram dois blocos
+// duplicados e o mobile tinha 4 rotas a menos (Precatórios, Calculadora de
+// Prazos, Diagnóstico e Jurisprudência caíam em 404 no celular).
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Rotas principais — as 7 seções do menu */}
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/processes" element={<ProcessesPage />} />
+      <Route path="/tasks" element={<TasksPage />} />
+      <Route path="/files" element={<FileManagerPage />} />
+      <Route path="/financial" element={<FinancialPage />} />
+      <Route path="/legal-diagnosis" element={<InteligenciaPage />} />
+      <Route path="/reports" element={<ReportsPage />} />
+
+      {/* Rotas fora do menu principal, mas alcançáveis */}
+      <Route path="/timeline" element={<TimelinePage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
+      <Route path="/search" element={<SearchPage />} />
+      <Route path="/funnel" element={<FunnelPage />} />
+      <Route path="/rdstation" element={<RDStationPage />} />
+      <Route path="/admin" element={<AdminPage />} />
+      <Route path="/deadline-calculator" element={<DeadlineCalculatorPage />} />
+
+      {/* Rotas antigas das páginas fundidas — redirecionam, nunca 404 */}
+      <Route path="/kanban" element={<Navigate to="/tasks?visao=kanban" replace />} />
+      <Route path="/precatorios" element={<Navigate to="/financial?aba=precatorios" replace />} />
+      <Route path="/deliveries" element={<Navigate to="/files?aba=entregas" replace />} />
+      <Route path="/jurisprudence" element={<Navigate to="/legal-diagnosis?aba=jurisprudencia" replace />} />
+
+      {/* Rota de fallback */}
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  )
+}
 
 function AppContent() {
   const { user, isLoading } = useAuth()
@@ -49,31 +82,11 @@ function AppContent() {
         </Routes>
       )
     }
-    
+
     // Se estiver autenticado, mostrar aplicação
     return (
       <AppLayout>
-        <Routes>
-          {/* Rotas principais */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/processes" element={<ProcessesPage />} />
-          <Route path="/tasks" element={<TasksPage />} />
-          <Route path="/kanban" element={<KanbanPage />} />
-          <Route path="/timeline" element={<TimelinePage />} />
-          <Route path="/files" element={<FileManagerPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/deliveries" element={<DeliveriesPage />} />
-          <Route path="/financial" element={<FinancialPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/funnel" element={<FunnelPage />} />
-          <Route path="/rdstation" element={<RDStationPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          
-          {/* Rota de fallback */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <AppRoutes />
       </AppLayout>
     )
   }
@@ -96,31 +109,7 @@ function AppContent() {
   // Se estiver autenticado, mostrar aplicação principal
   return (
     <AppLayout>
-      <Routes>
-        {/* Rotas principais */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/processes" element={<ProcessesPage />} />
-        <Route path="/tasks" element={<TasksPage />} />
-        <Route path="/kanban" element={<KanbanPage />} />
-        <Route path="/timeline" element={<TimelinePage />} />
-        <Route path="/files" element={<FileManagerPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/precatorios" element={<PrecatoriosPage />} />
-        <Route path="/deliveries" element={<DeliveriesPage />} />
-        <Route path="/financial" element={<FinancialPage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/funnel" element={<FunnelPage />} />
-        <Route path="/rdstation" element={<RDStationPage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/deadline-calculator" element={<DeadlineCalculatorPage />} />
-        <Route path="/legal-diagnosis" element={<LegalDiagnosisPage />} />
-        <Route path="/jurisprudence" element={<JurisprudencePage />} />
-        
-        {/* Rota de fallback */}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <AppRoutes />
     </AppLayout>
   )
 }
